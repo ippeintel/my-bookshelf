@@ -36,7 +36,13 @@ PHP と MariaDB（MySQL）で動きます。設置には、レンタルサーバ
 - Apache（`.htaccess` を使います。ほかのサーバーでは同じ設定を自分で入れてください）
 - Cron（夜間の補完とバックアップに使います。なくても動きます）
 
+## ダウンロード
+
+[Releases](https://github.com/ippeintel/my-bookshelf/releases) から、最新の版の「Source code (zip)」をダウンロードしてください。
+
 ## 設置
+
+自分で設置する場合は、下の 1〜5 の順に進めます。[Claude Code](https://claude.com/claude-code) を使っている場合は、[Claude Code に設置してもらう](#claude-code-に設置してもらう) も参考にしてください。
 
 ### 1. ファイルを置く
 
@@ -106,6 +112,35 @@ php scripts/user.php set ユーザー名 リビング 書斎 Kindle （未設定
 
 ブラウザで設置した URL を開き、作ったアカウントでログインします。
 
+## Claude Code に設置してもらう
+
+Claude Code に README を読ませれば、設置の作業をほぼ任せられます。ただし、サーバーの管理画面でしかできない操作は、先に自分で済ませておきます。
+
+### 先に用意するもの
+
+- **SSH で入れること**：レンタルサーバーの管理画面で SSH を有効にし、鍵を登録して、手元の PC から `ssh` で入れる状態にしておきます
+- **設置する URL と HTTPS**：サブドメインなどを追加し、SSL（HTTPS）を有効にしておきます。そのドメインの公開フォルダの場所も確かめておきます
+- **データベース**：管理画面で、空のデータベースとユーザーを作っておきます
+- **PHP のバージョン**：そのドメインで PHP 8.1 以上が使われるように設定しておきます
+
+### 依頼の例
+
+```
+https://github.com/ippeintel/my-bookshelf の「my本棚」を、私のレンタルサーバーに設置してください。
+README の「設置」の手順に沿って進めてください。
+
+- サーバー：（例：○○レンタルサーバー）
+- SSH：ホスト名 ○○、ユーザー名 ○○、ポート ○○、鍵 ~/.ssh/○○
+- 公開する URL：https://books.example.com/
+- そのドメインの公開フォルダ：/home/○○/…/public_html/books.example.com
+- データベース：ホスト ○○、データベース名 ○○、ユーザー名 ○○
+  （パスワードは自分で config.local.php に書き込むので、その手前で止めてください）
+- 最初のアカウントのユーザー名：○○
+  （パスワードは自分で入力するので、実行するコマンドを教えてください）
+```
+
+パスワードはチャットに書かず、自分で入力するのが安全です。
+
 ## Cron（任意）
 
 ```
@@ -130,7 +165,7 @@ php scripts/import_booklog.php data/booklog.csv --user=ユーザー名
 
 ## 更新
 
-新しい版のファイルで置き換えます。`config.local.php` と `data/` はそのまま残してください。
+[Releases](https://github.com/ippeintel/my-bookshelf/releases) で新しい版が出ていたら、そのファイルで置き換えます。`config.local.php` と `data/` はそのまま残してください。
 データベースの変更がある版では、`sql/migrations/` に SQL を入れます。まだ流していないものを番号順に流してください。
 
 ## 手元で動かす
