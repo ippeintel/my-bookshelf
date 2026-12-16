@@ -177,6 +177,8 @@ php scripts/import_booklog.php data/booklog.csv --user=ユーザー名
 ## 更新
 
 [Releases](https://github.com/ippeintel/my-bookshelf/releases) で新しい版が出ていたら、そのファイルで置き換えます。`config.local.php` と `data/` はそのまま残してください。
+
+新しい版が出たときにメールで知らせてほしい場合は、このリポジトリのページ上部の「Watch」→「Custom」で「Releases」にチェックを入れてください（GitHub のアカウントが必要です）。
 データベースの変更がある版では、`sql/migrations/` に SQL を入れます。まだ流していないものを番号順に流してください。
 
 ## 手元で動かす
