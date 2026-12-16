@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>my本棚</title>
+<meta name="apple-mobile-web-app-title" content="my本棚">
+<link rel="icon" href="favicon.ico?v=2" sizes="48x48">
+<link rel="icon" href="favicon.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header>
+  <div class="topbar">
+    <h1><a href="./" title="最初の画面を読み込み直す">my本棚</a> <small id="grand-total"></small></h1>
+    <select id="owner" aria-label="誰の本棚を見るか" hidden></select>
+    <details id="account">
+      <summary id="account-name">アカウント</summary>
+      <div class="menu">
+        <button type="button" id="batch-open">バーコードでまとめて登録</button>
+        <button type="button" id="shelve-open">バーコードで本棚に入れる</button>
+        <button type="button" id="shelves-open">本棚を整理</button>
+        <button type="button" id="password-open">パスワードを変更</button>
+        <button type="button" id="logout">ログアウト</button>
+      </div>
+    </details>
+  </div>
+  <form id="filters" role="search">
+    <div class="search-row">
+      <input type="search" name="q" placeholder="タイトル・シリーズ・著者・ISBN" aria-label="検索">
+      <button type="button" id="search-scan" aria-label="カメラでバーコードを読み取って検索">カメラ</button>
+    </div>
+    <div class="selects">
+      <select name="shelf" aria-label="本棚"></select>
+      <select name="format" aria-label="形態"></select>
+      <select name="genre" aria-label="ジャンル"></select>
+      <select name="status" aria-label="読書状況"></select>
+      <select name="sort" aria-label="並び順">
+        <option value="">登録が新しい順</option>
+        <option value="title">タイトル順</option>
+        <option value="author">著者順</option>
+        <option value="series">シリーズ順</option>
+      </select>
+      <button type="button" id="clear">条件をクリア</button>
+    </div>
+    <label id="todo-label" hidden><input type="checkbox" name="todo" value="isbn"> <span></span></label>
+  </form>
+</header>
+<main>
+  <p id="viewing" hidden></p>
+  <div class="listbar">
+    <label class="own"><input type="checkbox" id="check-page"> 表示中の本を選択</label>
+    <span id="count" aria-live="polite"></span>
+    <button type="button" id="add-book" class="primary own">本を登録</button>
+  </div>
+  <p id="message" role="status" hidden></p>
+  <ul id="list"></ul>
+  <div id="more" hidden>
+    <button type="button" id="more-button">続きを表示</button>
+  </div>
+</main>
+<footer class="credit">書誌情報：<a href="https://ndlsearch.ndl.go.jp/" target="_blank" rel="noopener noreferrer">国立国会図書館サーチ</a>のAPI、<a href="https://openbd.jp/" target="_blank" rel="noopener noreferrer">openBD</a></footer>
+<form id="bulk" hidden>
+  <div class="bulk-info">
+    <strong id="selected-count"></strong>
+    <button type="button" id="select-all"></button>
+    <button type="button" id="deselect">選択を解除</button>
+  </div>
+  <div class="bulk-edit">
+    <select id="bulk-field" aria-label="変更する項目">
+      <option value="shelf">本棚</option>
+      <option value="format">形態</option>
+      <option value="genre">ジャンル</option>
+      <option value="status">読書状況</option>
+    </select>
+    <select id="bulk-value" aria-label="変更後の値"></select>
+    <button type="submit" id="apply">変更する</button>
+  </div>
+</form>
+<dialog id="edit" aria-labelledby="edit-heading">
+  <form id="edit-form" novalidate>
+    <div class="edit-head">
+      <h2 id="edit-heading">本の編集</h2>
+      <button type="button" id="edit-close">閉じる</button>
+    </div>
+    <div id="edit-body">
+      <fieldset id="new-search">
+        <legend>本を探す</legend>
+        <button type="button" id="scan" class="primary wide">カメラでバーコードを読み取る</button>
+        <label class="wide">ISBN、またはタイトル<input id="new-word" autocomplete="off" enterkeyhint="search"></label>
+        <div class="wide isbn">
+          <label>著者（タイトルで探すとき。なくてもよい）<input id="new-author" autocomplete="off" enterkeyhint="search"></label>
+          <button type="button" id="new-find" class="primary">探す</button>
+        </div>
+        <div id="new-result" class="wide" aria-live="polite"></div>
+        <p class="note">ISBNで探すほうが速く確実です。見つからない本は、下の欄に直接入力して登録できます。</p>
+      </fieldset>
+      <p class="links">
+        <a id="amazon-open" class="button" target="_blank" rel="noopener noreferrer">Amazonで開く</a>
+        <button type="button" id="amazon-copy">アソシエイトリンクをコピー</button>
+      </p>
+      <fieldset id="info-part">
+        <legend>本の情報</legend>
+        <p id="paper-note" class="note own">Kindle版で登録した本です。下の「ISBN候補を探す」で紙の本を選ぶか、ISBNを入力してください。</p>
+        <label class="wide">タイトル<input name="title"></label>
+        <div class="wide series-row">
+          <label>シリーズ<input name="series_name" placeholder="例: 池袋ウエストゲートパーク"></label>
+          <label>巻<input name="series_no" placeholder="例: 11"></label>
+        </div>
+        <label>著者<input name="author"></label>
+        <label>出版社<input name="publisher"></label>
+        <div class="wide isbn">
+          <label>ISBN<input name="isbn13" inputmode="text" autocomplete="off"></label>
+          <button type="button" id="ndl" class="own">ISBNから情報を取得</button>
+        </div>
+        <div id="finder" class="wide own">
+          <div class="isbn">
+            <label>探す言葉（タイトルの一部）<input id="finder-word" autocomplete="off"></label>
+            <button type="button" id="find">ISBN候補を探す</button>
+          </div>
+          <div id="finder-result" aria-live="polite"></div>
+        </div>
+        <div id="ndl-result" class="wide" aria-live="polite"></div>
+        <label>出版年<input name="published_year" inputmode="numeric"></label>
+        <label>ページ数<input name="pages" inputmode="numeric"></label>
+        <label>形態<select name="format"></select></label>
+        <label>ジャンル<select name="genre_id"></select></label>
+        <label class="wide">レーベル<input name="series" placeholder="例: 新潮文庫"></label>
+      </fieldset>
+      <fieldset id="copies-part">
+        <legend>所有</legend>
+        <div id="copies" class="rows wide"></div>
+        <p class="empty wide">持っていない本です。</p>
+        <button type="button" id="add-copy" class="own">所有を追加</button>
+      </fieldset>
+      <fieldset id="reading-part">
+        <legend>読書</legend>
+        <label>読書状況<select name="reading_status"></select></label>
+        <label>評価<select name="rating">
+          <option value="">未評価</option>
+          <option value="5">★★★★★</option><option value="4">★★★★</option>
+          <option value="3">★★★</option><option value="2">★★</option><option value="1">★</option>
+        </select></label>
+        <div id="logs" class="rows wide"></div>
+        <p class="empty wide">読書記録はまだありません。</p>
+        <button type="button" id="add-log" class="own">読書記録を追加</button>
+        <label class="wide">レビュー<textarea name="review" rows="6"></textarea></label>
+        <label class="wide">メモ<textarea name="memo" rows="3"></textarea></label>
+        <p id="edit-tags" class="note"></p>
+      </fieldset>
+      <button type="button" id="delete" class="own">この本を削除</button>
+    </div>
+    <div class="edit-foot">
+      <p id="edit-error" class="error" role="alert" hidden></p>
+      <button type="button" id="save-next">登録して次の本へ</button>
+      <button type="submit" id="save" class="own">保存する</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="camera" aria-labelledby="camera-heading">
+  <div class="edit-head">
+    <h2 id="camera-heading">バーコードを読み取る</h2>
+    <button type="button" id="camera-light" aria-pressed="false" hidden>ライト</button>
+    <button type="button" id="camera-close">閉じる</button>
+  </div>
+  <div class="camera-view"><video id="camera-video" playsinline muted></video></div>
+  <p id="camera-message" role="status"></p>
+</dialog>
+<dialog id="shelve" aria-labelledby="shelve-heading">
+  <div class="edit-head">
+    <h2 id="shelve-heading">バーコードで本棚に入れる</h2>
+    <button type="button" id="shelve-light" aria-pressed="false" hidden>ライト</button>
+    <button type="button" id="shelve-close">閉じる</button>
+  </div>
+  <label class="shelve-target">入れる本棚<select id="shelve-shelf"></select></label>
+  <div class="camera-view" id="shelve-view" hidden><video id="shelve-video" playsinline muted></video></div>
+  <div class="shelve-body">
+    <p id="shelve-message" role="status"></p>
+    <button type="button" id="shelve-resume" hidden>カメラを開始</button>
+    <form id="shelve-form" hidden>
+      <label>バーコードが読めない本は、ISBNを入力<input id="shelve-isbn" autocomplete="off" inputmode="numeric" enterkeyhint="done"></label>
+      <button type="submit">入れる</button>
+    </form>
+    <p id="shelve-count" hidden></p>
+    <ul id="shelve-list" aria-live="polite"></ul>
+  </div>
+</dialog>
+<dialog id="batch" aria-labelledby="batch-heading">
+  <div class="edit-head">
+    <h2 id="batch-heading">まとめて登録</h2>
+    <button type="button" id="batch-light" aria-pressed="false" hidden>ライト</button>
+    <button type="button" id="batch-close">閉じる</button>
+  </div>
+  <div class="camera-view" id="batch-view" hidden><video id="batch-video" playsinline muted></video></div>
+  <div class="shelve-body" id="batch-scan">
+    <p id="batch-message" role="status"></p>
+    <button type="button" id="batch-resume" hidden>カメラを開始</button>
+    <form id="batch-form">
+      <label>バーコードが読めない本は、ISBNを入力<input id="batch-isbn" autocomplete="off" inputmode="numeric" enterkeyhint="done"></label>
+      <button type="submit">追加</button>
+    </form>
+    <ul id="batch-scan-list" aria-live="polite"></ul>
+  </div>
+  <div class="shelve-body" id="batch-check" hidden>
+    <fieldset id="batch-common">
+      <legend>チェックした本に同じ値を入れる</legend>
+      <label>本棚<select id="batch-shelf"></select></label>
+      <label>読書状況<select id="batch-status-all"></select></label>
+      <label>ジャンル<select id="batch-genre"></select></label>
+      <label>形態<select id="batch-format"></select></label>
+      <button type="button" id="batch-apply">反映</button>
+    </fieldset>
+    <ul id="batch-check-list"></ul>
+  </div>
+  <div class="edit-foot">
+    <p id="batch-status" role="status"></p>
+    <button type="button" id="batch-back" hidden>読み取りに戻る</button>
+    <button type="button" id="batch-next" class="primary">確認へ進む</button>
+    <button type="button" id="batch-register" class="primary" hidden>登録する</button>
+  </div>
+</dialog>
+<dialog id="shelves" aria-labelledby="shelves-heading">
+  <form id="shelves-form" novalidate>
+    <div class="edit-head">
+      <h2 id="shelves-heading">本棚を整理</h2>
+      <button type="button" id="shelves-close">閉じる</button>
+    </div>
+    <div class="shelves-body">
+      <ul id="shelf-list"></ul>
+      <button type="button" id="shelf-add">本棚を追加</button>
+    </div>
+    <div class="edit-foot">
+      <p id="shelves-error" class="error" role="alert" hidden></p>
+      <button type="submit" id="shelves-save" class="primary">保存する</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="login" class="small" aria-labelledby="login-heading">
+  <form id="login-form">
+    <h2 id="login-heading">my本棚にログイン</h2>
+    <label>ユーザー名<input name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+    <label>パスワード<input type="password" name="password" autocomplete="current-password" required></label>
+    <p class="error" role="alert" hidden></p>
+    <button type="submit" class="primary">ログイン</button>
+  </form>
+</dialog>
+<dialog id="password" class="small" aria-labelledby="password-heading">
+  <form id="password-form">
+    <h2 id="password-heading">パスワードを変更</h2>
+    <input type="text" name="username" autocomplete="username" hidden>
+    <label>今のパスワード<input type="password" name="current" autocomplete="current-password" required></label>
+    <label>新しいパスワード（12文字以上）<input type="password" name="new" autocomplete="new-password" minlength="12" required></label>
+    <label>新しいパスワード（確認）<input type="password" name="confirm" autocomplete="new-password" required></label>
+    <p class="note">変更すると、ほかの端末ではログインし直しになります。</p>
+    <p class="error" role="alert" hidden></p>
+    <button type="submit" class="primary">変更する</button>
+    <button type="button" id="password-close">やめる</button>
+  </form>
+</dialog>
+<div id="toast" role="status" hidden></div>
+<script src="assets/auth.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/camera.js"></script>
+<script src="assets/edit.js"></script>
+<script src="assets/shelves.js"></script>
+<script src="assets/shelve.js"></script>
+<script src="assets/batch.js"></script>
+</body>
+</html>

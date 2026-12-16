@@ -1,0 +1,233 @@
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f6f5f2, #191a1c);
+  --panel: light-dark(#fff, #242629);
+  --text: light-dark(#26282b, #e8e8e6);
+  --sub: light-dark(#63676d, #a5a9ae);
+  --line: light-dark(#dcdad4, #3a3d41);
+  --accent: light-dark(#1f5f8b, #7db8de);
+  --on-accent: light-dark(#fff, #10222e);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, "Yu Gothic UI", "Hiragino Sans", sans-serif; }
+header, main { max-width: 960px; margin: 0 auto; padding: 12px 16px; }
+h1 { font-size: 1.3rem; margin: 0 0 8px; }
+h1 small { font-size: .9rem; font-weight: normal; color: var(--sub); }
+h1 a { color: inherit; text-decoration: none; }
+input[type=search], select, button { font: inherit; color: inherit; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; min-height: 42px; }
+button { cursor: pointer; }
+button:disabled { opacity: .4; cursor: default; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+input[type=search] { width: 100%; }
+.search-row { display: flex; gap: 8px; }
+.search-row input { flex: 1; min-width: 0; }
+.search-row button { flex: none; }
+input[type=checkbox] { width: 20px; height: 20px; flex: none; margin: 0; accent-color: var(--accent); }
+.selects { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.selects > * { flex: 1 1 140px; min-width: 0; }
+.listbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 0 12px 8px; }
+.listbar label { display: flex; align-items: center; gap: 10px; min-height: 42px; cursor: pointer; }
+#count { color: var(--sub); }
+#message { padding: 24px; text-align: center; color: var(--sub); }
+#message button { margin-top: 12px; }
+#list { list-style: none; margin: 0; padding: 0; background: var(--panel); border-radius: 8px; overflow: hidden; }
+#list li + li { border-top: 1px solid var(--line); }
+#list li { display: flex; }
+#list .check { display: flex; align-items: center; padding: 0 12px; cursor: pointer; }
+#list .open { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 10px 12px 10px 0; border: 0; border-radius: 0; background: none; text-align: left; }
+#list .open:hover .title { text-decoration: underline; }
+#list .open:focus-visible { outline-offset: -2px; }
+#list li:has(:checked) { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.cover { position: relative; flex: none; width: 48px; height: 68px; padding: 4px; overflow: hidden; border-radius: 3px; background: hsl(var(--hue) 30% 38%); color: #fff; font-size: 9px; line-height: 1.3; word-break: break-all; }
+.cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.info { min-width: 0; flex: 1; }
+.info > span { display: block; overflow-wrap: anywhere; }
+.title { font-weight: 600; line-height: 1.4; }
+.credit { margin: 0; padding: 8px 16px 150px; text-align: center; font-size: .75rem; color: var(--sub); }
+.credit a { color: inherit; }
+.series { font-size: .85rem; }
+.byline { font-size: .85rem; color: var(--sub); }
+.badges { margin-top: 4px; }
+.badge { display: inline-block; margin: 0 4px 2px 0; padding: 0 8px; border: 1px solid var(--line); border-radius: 10px; font-size: .78rem; }
+.badge.shelf { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.badge.muted { border-style: dashed; color: var(--sub); }
+#more { display: flex; justify-content: center; padding: 16px; }
+main { padding-bottom: 8px; }
+#bulk { position: fixed; inset: auto 0 0; padding: 10px 16px; background: var(--panel); border-top: 1px solid var(--line); box-shadow: 0 -2px 12px rgb(0 0 0 / .15); }
+#bulk > div { max-width: 928px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.bulk-info { margin-bottom: 8px !important; }
+.bulk-info button { padding: 4px 10px; min-height: 34px; font-size: .85rem; }
+.bulk-edit select { flex: 1 1 100px; min-width: 0; }
+#apply { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+#toast { position: fixed; top: 16px; left: 50%; translate: -50% 0; width: max-content; max-width: calc(100vw - 32px); padding: 10px 16px; border-radius: 8px; background: var(--text); color: var(--bg); }
+
+/* 編集画面 */
+body:has(#edit[open]) { overflow: hidden; }
+#edit { width: min(720px, 100vw - 32px); max-width: none; height: min(900px, 100dvh - 32px); max-height: none; padding: 0; border: 0; border-radius: 10px; background: var(--bg); color: var(--text); }
+#edit::backdrop { background: rgb(0 0 0 / .5); }
+#edit-form { display: flex; flex-direction: column; height: 100%; }
+.edit-head, .edit-foot { display: flex; align-items: center; gap: 12px; padding: 10px 16px; background: var(--panel); }
+.edit-head { justify-content: space-between; border-bottom: 1px solid var(--line); }
+.edit-foot { justify-content: flex-end; border-top: 1px solid var(--line); }
+.edit-head h2 { margin: 0; font-size: 1.1rem; }
+#edit-body { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 16px; }
+.links { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+a.button { display: inline-flex; align-items: center; min-height: 42px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: inherit; text-decoration: none; }
+#edit fieldset { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0 0 16px; padding: 12px 16px 16px; min-width: 0; border: 0; border-radius: 8px; background: var(--panel); }
+#edit legend { float: left; grid-column: 1 / -1; padding: 0; font-weight: 600; }
+#edit fieldset label { display: block; min-width: 0; font-size: .85rem; color: var(--sub); }
+#edit :is(input, select, textarea) { display: block; width: 100%; min-width: 0; font: inherit; font-size: 1rem; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; }
+#edit :is(input, select) { min-height: 42px; }
+#edit textarea { resize: vertical; line-height: 1.7; }
+#edit .wide { grid-column: 1 / -1; }
+#edit .series-row { display: grid; grid-template-columns: 1fr 5.5em; gap: 12px; }
+#edit p:not(.links) { margin: 0; }
+.note { grid-column: 1 / -1; font-size: .85rem; color: var(--sub); }
+.error { color: light-dark(#b3261e, #f2a59f); }
+.isbn { display: flex; align-items: flex-end; gap: 8px; }
+.isbn label { flex: 1; }
+#ndl-result { font-size: .9rem; }
+#ndl-result:empty, .rows:empty, .rows:not(:empty) + .empty, #edit-tags:empty { display: none; }
+#edit .empty { color: var(--sub); }
+#edit .row { display: flex; align-items: flex-end; gap: 8px; }
+#edit .row + .row { margin-top: 8px; }
+#edit .row > :not(button) { flex: 1; min-width: 0; }
+#finder .isbn { margin-bottom: 8px; }
+#finder-result, #new-result { font-size: .9rem; }
+:is(#finder-result, #new-result) .candidate { align-items: center; padding: 8px 0; border-top: 1px solid var(--line); }
+#edit .candidate + .candidate { margin-top: 0; }
+.candidate > span > * { display: block; overflow-wrap: anywhere; }
+.candidate small { color: var(--sub); }
+.candidate small.error { color: light-dark(#b3261e, #f2a59f); }
+#todo-label { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; margin-top: 4px; cursor: pointer; }
+#ndl-result .row { align-items: center; margin-top: 6px; overflow-wrap: anywhere; }
+.row button { flex: none; }
+#save, .primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+#delete { color: light-dark(#b3261e, #f2a59f); }
+@media (max-width: 600px) {
+  #edit { width: 100vw; height: 100dvh; border-radius: 0; }
+  #edit-body { padding: 12px; }
+  #logs .row { flex-wrap: wrap; }
+  #logs .row > label { flex: 1 1 140px; }
+}
+#edit .progress { align-items: center; }
+#edit .progress span { font-variant-numeric: tabular-nums; }
+
+/* ログインとアカウント */
+.topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px; }
+.topbar h1 { margin: 0 auto 0 0; }
+#owner { min-width: 0; max-width: 11em; }
+#account { position: relative; }
+#account summary { display: flex; align-items: center; min-height: 42px; max-width: 12em; padding: 0 4px; overflow: hidden; color: var(--sub); cursor: pointer; }
+#account .menu { position: absolute; z-index: 1; right: 0; display: grid; width: max-content; padding: 8px; gap: 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); box-shadow: 0 4px 16px rgb(0 0 0 / .2); }
+dialog.small { width: min(400px, 100vw - 32px); padding: 24px; border: 0; border-radius: 10px; background: var(--panel); color: var(--text); }
+dialog.small form { display: grid; gap: 14px; }
+dialog.small h2 { margin: 0; font-size: 1.15rem; }
+dialog.small p { margin: 0; }
+dialog.small label { font-size: .85rem; color: var(--sub); }
+dialog.small input { display: block; width: 100%; min-height: 42px; padding: 8px 10px; font: inherit; font-size: 1rem; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; }
+#login::backdrop { background: var(--bg); }
+#account summary::after { content: "▾"; margin-left: 6px; }
+
+/* 家族の本棚（閲覧のみ） */
+.view-only .own { display: none !important; }
+.view-only #list .open { padding-left: 12px; }
+#viewing { margin: 0 0 8px; padding: 10px 12px; border-radius: 8px; background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.view-only #edit :is(input, select, textarea) { opacity: 1; background: none; border-color: transparent; padding-left: 0; color: var(--text); appearance: none; }
+.view-only #edit ::placeholder { color: transparent; }
+
+/* 新しい本の登録 */
+#edit:not(.new) :is(#new-search, #save-next), #edit.new :is(#finder, #paper-note, #delete) { display: none; }
+#new-result:empty { display: none; }
+#new-result .chosen { padding: 10px 12px; border: 1px solid var(--accent); border-radius: 8px; }
+#count { margin-left: auto; }
+
+/* カメラでの読み取り */
+#camera { width: min(720px, 100vw); max-width: none; height: min(720px, 100dvh); max-height: none; padding: 0; border: 0; background: var(--panel); color: var(--text); }
+#camera[open] { display: flex; flex-direction: column; }
+#camera::backdrop { background: rgb(0 0 0 / .7); }
+#camera h2 { margin-right: auto; }
+.camera-view { position: relative; flex: 1; min-height: 0; overflow: hidden; background: #000; }
+.camera-view video { width: 100%; height: 100%; object-fit: cover; }
+.camera-view::after { content: ""; position: absolute; inset: 50% auto auto 50%; width: min(80%, 420px); height: 150px; translate: -50% -50%; border: 3px solid #fff; border-radius: 10px; box-shadow: 0 0 0 100vmax rgb(0 0 0 / .35); pointer-events: none; }
+#camera-message { min-height: 3em; margin: 0; padding: 12px 16px; }
+#camera-light[aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+
+/* 本棚の整理 */
+#shelves { width: min(560px, 100vw - 24px); max-height: calc(100dvh - 24px); padding: 0; border: 0; border-radius: 10px; background: var(--bg); color: var(--text); }
+#shelves::backdrop { background: rgb(0 0 0 / .5); }
+#shelves-form { display: flex; flex-direction: column; max-height: calc(100dvh - 24px); }
+.shelves-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 12px; }
+#shelf-list { margin: 0 0 12px; padding: 0; list-style: none; border-radius: 8px; background: var(--panel); }
+#shelf-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 58px; padding: 8px; }
+#shelf-list li + li { border-top: 1px solid var(--line); }
+#shelf-list input { flex: 1 1 120px; min-width: 0; min-height: 42px; padding: 8px 10px; font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; }
+#shelf-list :is(.up, .down) { width: 42px; padding: 0; }
+#shelf-list .n { min-width: 3.2em; text-align: right; font-size: .85rem; color: var(--sub); }
+#shelf-list .text { flex: 1 1 140px; overflow-wrap: anywhere; }
+#shelf-list .deleted .text { color: light-dark(#b3261e, #f2a59f); }
+#shelf-list .fixed { padding-left: 12px; color: var(--sub); }
+#shelves-error { margin: 0 auto 0 0; }
+@media (max-width: 600px) {
+  /* 名前を1段目、操作を2段目に */
+  #shelf-list input { order: -1; flex-basis: 100%; }
+  #shelf-list li:not(.deleted, .fixed) .n { margin: 0 auto 0 4px; text-align: left; }
+  #shelf-list .deleted .text { flex-basis: 100%; }
+  #shelf-list .deleted select { flex: 1; min-width: 0; }
+}
+
+/* バーコードで本棚に入れる */
+:is(#shelve, #batch) { width: min(560px, 100vw); max-width: none; height: min(860px, 100dvh); max-height: none; padding: 0; border: 0; background: var(--bg); color: var(--text); }
+:is(#shelve, #batch)[open] { display: flex; flex-direction: column; }
+:is(#shelve, #batch)::backdrop { background: rgb(0 0 0 / .7); }
+:is(#shelve, #batch) h2 { margin-right: auto; }
+.shelve-target { display: flex; align-items: center; gap: 10px; padding: 10px 16px; background: var(--panel); white-space: nowrap; }
+.shelve-target select { flex: 1; min-width: 0; font-weight: 600; }
+:is(#shelve-view, #batch-view) { flex: 0 0 36%; }
+:is(#shelve-view, #batch-view)::after { height: 120px; }
+:is(#shelve-view, #batch-view).ok::after { animation: flash-ok .9s; }
+:is(#shelve-view, #batch-view).ng::after { animation: flash-ng .9s; }
+@keyframes flash-ok { from, 60% { border-color: #35d07f; border-width: 8px; } }
+@keyframes flash-ng { from, 60% { border-color: #ffb02e; border-width: 8px; } }
+.shelve-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 12px 16px; }
+.shelve-body p { margin: 0 0 10px; }
+:is(#shelve-message, #batch-message) { font-size: .9rem; }
+:is(#shelve-resume, #batch-resume) { margin-bottom: 10px; }
+#shelve-count { font-weight: 600; }
+:is(#shelve-form, #batch-form) { display: flex; align-items: flex-end; gap: 8px; margin-bottom: 12px; }
+:is(#shelve-form, #batch-form) label { flex: 1; min-width: 0; font-size: .85rem; color: var(--sub); }
+:is(#shelve-form, #batch-form) input { display: block; width: 100%; min-height: 42px; padding: 8px 10px; font: inherit; font-size: 1rem; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; }
+:is(#shelve-list, #batch-scan-list, #batch-check-list) { margin: 0; padding: 0; list-style: none; }
+:is(#shelve-list, #batch-scan-list, #batch-check-list) li { margin-bottom: 8px; padding: 10px 12px; border-left: 4px solid var(--line); border-radius: 6px; background: var(--panel); }
+:is(#shelve-list, #batch-scan-list, #batch-check-list) :is(.ok, .done) { border-left-color: #35a86b; }
+:is(#shelve-list, #batch-scan-list, #batch-check-list) :is(.ng, .failed) { border-left-color: #e09a1f; }
+:is(#shelve-list, #batch-scan-list, #batch-check-list) :is(strong, small) { display: block; overflow-wrap: anywhere; }
+:is(#shelve-list, #batch-scan-list, #batch-check-list) small { color: var(--sub); }
+#shelve-list button { width: 100%; margin-top: 8px; }
+#camera-light[aria-pressed=true], #shelve-light[aria-pressed=true], #batch-light[aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+
+/* バーコードでまとめて登録 */
+#batch-scan-list li { display: flex; align-items: center; gap: 8px; }
+#batch-scan-list li > span { flex: 1; min-width: 0; }
+#batch-scan-list button { flex: none; }
+#batch-common { display: grid; grid-template-columns: repeat(4, 1fr) auto; align-items: end; gap: 8px; margin: 0 0 12px; padding: 10px 12px 12px; border: 0; border-radius: 8px; background: var(--panel); }
+#batch-common legend { float: left; grid-column: 1 / -1; padding: 0; font-weight: 600; font-size: .9rem; }
+:is(#batch-common, .batch-fields, .batch-title) label { min-width: 0; font-size: .8rem; color: var(--sub); }
+:is(#batch-common, .batch-fields) select { display: block; width: 100%; min-width: 0; }
+.batch-pick { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; }
+.batch-pick span { flex: 1; min-width: 0; }
+.batch-pick input { margin-top: 2px; }
+.batch-fields { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px; }
+.batch-title { display: flex; align-items: flex-end; gap: 8px; margin-top: 8px; }
+.batch-title label { flex: 1; }
+.batch-title input { display: block; width: 100%; min-height: 42px; padding: 8px 10px; font: inherit; font-size: 1rem; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; }
+#batch-check-list .unpicked .batch-fields, #batch-check-list .unpicked .batch-title { display: none; }
+#batch-check-list .unpicked strong { color: var(--sub); }
+#batch-check-list .error { margin: 8px 0 0; font-size: .9rem; }
+#batch-status { flex: 1; min-width: 0; margin: 0; font-size: .85rem; color: var(--sub); }
+#batch .edit-foot { flex-wrap: wrap; }
+@media (max-width: 600px) {
+  #batch-common, .batch-fields { grid-template-columns: 1fr 1fr; }
+  #batch-apply { grid-column: 1 / -1; }
+}

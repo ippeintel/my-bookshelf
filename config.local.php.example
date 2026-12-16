@@ -1,0 +1,12 @@
+<?php
+// config.local.php にコピーして値を設定する（config.local.php は Git 管理しない）
+return [
+    'db' => [
+        'host'     => 'localhost',
+        'name'     => 'bookshelf',
+        'user'     => 'bookshelf',
+        'password' => 'change-me',
+    ],
+    // Amazonアソシエイトのタグ（例: xxxx-22）。空ならリンクコピーのボタンを出さない
+    'amazon_tag' => '',
+];
