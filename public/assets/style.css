@@ -79,6 +79,9 @@ a.button { display: inline-flex; align-items: center; min-height: 42px; padding:
 #edit fieldset label { display: block; min-width: 0; font-size: .85rem; color: var(--sub); }
 #edit :is(input, select, textarea) { display: block; width: 100%; min-width: 0; font: inherit; font-size: 1rem; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; }
 #edit :is(input, select) { min-height: 42px; }
+/* iOS Safari は日付欄を内容の幅より狭められず、はみ出す。appearance を外すと縮む（ピッカーは出る） */
+#edit input[type=date] { -webkit-appearance: none; appearance: none; }
+#edit input[type=date]::-webkit-date-and-time-value { text-align: left; }
 #edit textarea { resize: vertical; line-height: 1.7; }
 #edit .wide { grid-column: 1 / -1; }
 #edit .series-row { display: grid; grid-template-columns: 1fr 5.5em; gap: 12px; }
